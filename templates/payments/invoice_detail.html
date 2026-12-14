@@ -1,0 +1,72 @@
+{% extends 'base_staff.html' %}
+{% block title %}Invoice {{ invoice.invoice_number }} - CAMHOTEL{% endblock %}
+{% block page_title %}Invoice {{ invoice.invoice_number }}{% endblock %}
+{% block breadcrumb %}<a href="{% url 'bookings:reservation_detail' invoice.reservation.id %}">Reservation #{{ invoice.reservation.id }}</a> / Invoice{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card card-outline mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h3 class="card-title mb-0">Invoice {{ invoice.invoice_number }}</h3>
+                <span class="badge status-badge-{{ invoice.status }}">{{ invoice.get_status_display }}</span>
+            </div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Guest</dt><dd class="col-sm-8">{{ invoice.reservation.guest }}</dd>
+                    {% for booking in invoice.reservation.bookings.all %}
+                    <dt class="col-sm-4">Room</dt>
+                    <dd class="col-sm-8">{{ booking.room }} &middot; {{ booking.check_in }} &rarr; {{ booking.check_out }} ({{ booking.nights }} nights)</dd>
+                    {% endfor %}
+                    <dt class="col-sm-4">Room subtotal</dt><dd class="col-sm-8">{{ invoice.room_subtotal }} {{ invoice.currency }}</dd>
+                    <dt class="col-sm-4">Tax</dt><dd class="col-sm-8">{{ invoice.tax_amount }} {{ invoice.currency }}</dd>
+                    <dt class="col-sm-4">Total</dt><dd class="col-sm-8"><strong>{{ invoice.total_amount }} {{ invoice.currency }}</strong></dd>
+                    <dt class="col-sm-4">Paid so far</dt><dd class="col-sm-8">{{ invoice.amount_paid }} {{ invoice.currency }}</dd>
+                    <dt class="col-sm-4">Balance due</dt><dd class="col-sm-8"><strong>{{ invoice.balance_due }} {{ invoice.currency }}</strong></dd>
+                </dl>
+            </div>
+        </div>
+
+        <div class="card card-outline">
+            <div class="card-header"><h3 class="card-title mb-0">Payment history</h3></div>
+            <ul class="list-group list-group-flush">
+                {% for payment in invoice.payments.all %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <span>{{ payment.get_method_display }} &middot; {{ payment.amount }} {{ payment.currency }}</span>
+                    <span>
+                        <span class="badge status-badge-{{ payment.status }}">{{ payment.get_status_display }}</span>
+                        {% if payment.status == 'PAID' and perms.payments.issue_refund %}
+                        <form method="post" action="{% url 'payments:refund_payment' payment.id %}" class="d-inline" onsubmit="return confirm('Refund this payment?');">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Refund</button>
+                        </form>
+                        {% endif %}
+                    </span>
+                </li>
+                {% empty %}
+                <li class="list-group-item text-muted">No payments recorded yet.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card card-outline">
+            <div class="card-header"><h3 class="card-title mb-0">Take payment</h3></div>
+            <div class="card-body d-grid gap-2">
+                {% if invoice.status != 'PAID' %}
+                <a class="btn btn-primary" href="{% url 'payments:khqr_payment_screen' invoice.id %}">
+                    <i class="bi bi-qr-code"></i> Pay with Bakong KHQR
+                </a>
+                <form method="post" action="{% url 'payments:record_cash_payment' invoice.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-secondary w-100">Record cash payment ({{ invoice.balance_due }} {{ invoice.currency }})</button>
+                </form>
+                {% else %}
+                <a class="btn btn-outline-primary" href="{% url 'payments:receipt' invoice.id %}">View receipt</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

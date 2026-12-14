@@ -1,0 +1,66 @@
+{% extends 'base_staff.html' %}
+{% block title %}Reservation #{{ reservation.id }} - CAMHOTEL{% endblock %}
+{% block page_title %}Reservation #{{ reservation.id }}{% endblock %}
+{% block breadcrumb %}<a href="{% url 'bookings:list' %}">Bookings</a> / Reservation #{{ reservation.id }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card card-outline mb-4">
+            <div class="card-header"><h3 class="card-title mb-0">Guest</h3></div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-3">Guest</dt>
+                    <dd class="col-sm-9"><a href="{% url 'guests:detail' reservation.guest.id %}">{{ reservation.guest }}</a> &middot; {{ reservation.guest.phone }}</dd>
+                    <dt class="col-sm-3">Source</dt><dd class="col-sm-9">{{ reservation.get_source_display }}</dd>
+                    {% if reservation.special_requests %}
+                    <dt class="col-sm-3">Special requests</dt><dd class="col-sm-9">{{ reservation.special_requests }}</dd>
+                    {% endif %}
+                </dl>
+            </div>
+        </div>
+
+        <div class="card card-outline">
+            <div class="card-header"><h3 class="card-title mb-0">Rooms in this reservation</h3></div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Room</th><th>Check-in</th><th>Check-out</th><th>Guests</th><th>Status</th><th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for booking in reservation.bookings.all %}
+                            <tr>
+                                <td>{{ booking.room.number }} <small class="text-muted">({{ booking.room.room_type.name }})</small></td>
+                                <td>{{ booking.check_in }}</td>
+                                <td>{{ booking.check_out }}</td>
+                                <td>{{ booking.num_guests }}</td>
+                                <td><span class="badge status-badge-{{ booking.status }}">{{ booking.get_status_display }}</span></td>
+                                <td><a href="{% url 'bookings:detail' booking.id %}" class="btn btn-sm btn-outline-primary">Manage</a></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card card-outline">
+            <div class="card-header"><h3 class="card-title mb-0">Invoice</h3></div>
+            <div class="card-body">
+                {% if reservation.invoice %}
+                <p class="mb-1">{{ reservation.invoice.invoice_number }} &middot; <span class="badge status-badge-{{ reservation.invoice.status }}">{{ reservation.invoice.get_status_display }}</span></p>
+                <p class="mb-3">{{ reservation.invoice.total_amount }} {{ reservation.invoice.currency }}</p>
+                <a href="{% url 'payments:invoice_detail' reservation.invoice.id %}" class="btn btn-outline-primary w-100">View invoice / take payment</a>
+                {% else %}
+                <p class="text-muted mb-0">No invoice yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends 'base_staff.html' %}
+{% block title %}Guests - CAMHOTEL{% endblock %}
+{% block page_title %}Guests{% endblock %}
+{% block breadcrumb %}Guests{% endblock %}
+
+{% block content %}
+<div class="card card-outline">
+    <div class="card-header">
+        <h3 class="card-title mb-0"><i class="bi bi-people me-1"></i> Guest search</h3>
+    </div>
+    <div class="card-body">
+        <form method="get" class="row g-2 mb-3">
+            <div class="col-auto">
+                <input type="text" name="q" value="{{ query }}" class="form-control" placeholder="Name, phone, ID number, email...">
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-outline-secondary">Search</button>
+            </div>
+        </form>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr><th>Name</th><th>Phone</th><th>Email</th><th>ID</th><th>Nationality</th><th></th></tr>
+                </thead>
+                <tbody>
+                    {% for guest in guests %}
+                    <tr>
+                        <td>{{ guest.full_name }}</td>
+                        <td>{{ guest.phone }}</td>
+                        <td>{{ guest.email|default:"-" }}</td>
+                        <td>{{ guest.get_id_type_display }} &middot; {{ guest.id_number }}</td>
+                        <td>{{ guest.nationality }}</td>
+                        <td><a href="{% url 'guests:detail' guest.id %}" class="btn btn-sm btn-outline-primary">View</a></td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="6" class="text-center text-muted py-4">
+                        {% if query %}No guests match "{{ query }}".{% else %}No guests yet.{% endif %}
+                    </td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

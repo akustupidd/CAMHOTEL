@@ -1,0 +1,37 @@
+{% load static %}
+<nav class="navbar navbar-expand-lg navbar-dark bg-success bg-gradient">
+    <div class="container">
+        <a class="navbar-brand" href="{% url 'dashboard:home' %}">CAMHOTEL <span class="fw-normal">Staff</span></a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#staffNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="staffNav">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item"><a class="nav-link" href="{% url 'dashboard:home' %}">Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'bookings:list' %}">Bookings</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'bookings:calendar' %}">Calendar</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'guests:search' %}">Guests</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'housekeeping:board' %}">Housekeeping</a></li>
+                {% if request.user.is_manager_role %}
+                <li class="nav-item"><a class="nav-link" href="{% url 'reports:index' %}">Reports</a></li>
+                {% endif %}
+                {% if request.user.is_admin_role %}
+                <li class="nav-item"><a class="nav-link" href="/admin/">Admin</a></li>
+                {% endif %}
+            </ul>
+            <ul class="navbar-nav">
+                {% if request.user.is_authenticated %}
+                <li class="nav-item"><span class="nav-link disabled text-white-50">{{ request.user }} &middot; {{ request.user.get_role_display }}</span></li>
+                <li class="nav-item">
+                    <form method="post" action="{% url 'accounts:logout' %}" class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-outline-light btn-sm">Logout</button>
+                    </form>
+                </li>
+                {% else %}
+                <li class="nav-item"><a class="nav-link" href="{% url 'accounts:login' %}">Login</a></li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>

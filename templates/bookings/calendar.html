@@ -1,0 +1,51 @@
+{% extends 'base_staff.html' %}
+{% block title %}Booking Calendar - CAMHOTEL{% endblock %}
+{% block page_title %}Calendar{% endblock %}
+{% block breadcrumb %}Calendar{% endblock %}
+
+{% block content %}
+<div class="card card-outline">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h3 class="card-title mb-0"><i class="bi bi-calendar3 me-1"></i> Room availability calendar</h3>
+        <div class="btn-group">
+            <a class="btn btn-outline-secondary btn-sm" href="?start={{ prev_start|date:'Y-m-d' }}">&laquo; Previous 2 weeks</a>
+            <a class="btn btn-outline-secondary btn-sm" href="?start={{ next_start|date:'Y-m-d' }}">Next 2 weeks &raquo;</a>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered text-center align-middle" style="min-width: 900px;">
+                <thead>
+                    <tr>
+                        <th class="text-start">Room</th>
+                        {% for day in days %}
+                        <th class="{% if day == today %}table-success{% endif %}">{{ day|date:'D' }}<br><small>{{ day|date:'M j' }}</small></th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in grid %}
+                    <tr>
+                        <td class="text-start"><strong>{{ row.room.number }}</strong><br><small class="text-muted">{{ row.room.room_type.name }}</small></td>
+                        {% for booking in row.cells %}
+                        {% if booking %}
+                        <td class="table-danger">
+                            <a href="{% url 'bookings:detail' booking.id %}" class="text-decoration-none text-dark small">
+                                {{ booking.guest.last_name }}
+                            </a>
+                        </td>
+                        {% else %}
+                        <td class="table-light"></td>
+                        {% endif %}
+                        {% endfor %}
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="15" class="text-center text-muted py-4">No rooms configured yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <p class="text-muted small mb-0">Red cells are booked (pending, confirmed, or checked-in). Click a guest's name to view that booking.</p>
+    </div>
+</div>
+{% endblock %}

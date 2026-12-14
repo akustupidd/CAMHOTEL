@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block title %}Create Account - CAMHOTEL{% endblock %}
+{% block nav %}{% include 'partials/public_nav.html' %}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="card shadow-sm">
+            <div class="card-header"><h5 class="mb-0">Create your account</h5></div>
+            <div class="card-body">
+                {% if form.non_field_errors %}
+                <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+                {% endif %}
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label" for="{{ form.first_name.id_for_label }}">First name</label>
+                            {{ form.first_name }}{{ form.first_name.errors }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="{{ form.last_name.id_for_label }}">Last name</label>
+                            {{ form.last_name }}{{ form.last_name.errors }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="{{ form.phone.id_for_label }}">Phone</label>
+                            {{ form.phone }}{{ form.phone.errors }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="{{ form.email.id_for_label }}">Email</label>
+                            {{ form.email }}{{ form.email.errors }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="{{ form.id_type.id_for_label }}">ID type</label>
+                            {{ form.id_type }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="{{ form.id_number.id_for_label }}">ID number</label>
+                            {{ form.id_number }}{{ form.id_number.errors }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="{{ form.nationality.id_for_label }}">Nationality</label>
+                            {{ form.nationality }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="{{ form.password.id_for_label }}">Password</label>
+                            {{ form.password }}{{ form.password.errors }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="{{ form.password_confirm.id_for_label }}">Confirm password</label>
+                            {{ form.password_confirm }}{{ form.password_confirm.errors }}
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100 mt-3">Create account</button>
+                </form>
+                <p class="mb-0 mt-3 text-center">
+                    Already have an account? <a href="{% url 'guest_portal:login' %}">Log in</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

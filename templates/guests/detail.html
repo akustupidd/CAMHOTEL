@@ -1,0 +1,45 @@
+{% extends 'base_staff.html' %}
+{% block title %}{{ guest.full_name }} - CAMHOTEL{% endblock %}
+{% block page_title %}{{ guest.full_name }}{% endblock %}
+{% block breadcrumb %}<a href="{% url 'guests:search' %}">Guests</a> / {{ guest.full_name }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-4">
+        <div class="card card-outline mb-4">
+            <div class="card-header"><h3 class="card-title mb-0">Guest profile</h3></div>
+            <div class="card-body">
+                <dl class="mb-0">
+                    <dt>Name</dt><dd>{{ guest.full_name }}</dd>
+                    <dt>Phone</dt><dd>{{ guest.phone }}</dd>
+                    <dt>Email</dt><dd>{{ guest.email|default:"-" }}</dd>
+                    <dt>ID</dt><dd>{{ guest.get_id_type_display }} &middot; {{ guest.id_number }}</dd>
+                    <dt>Nationality</dt><dd>{{ guest.nationality }}</dd>
+                    {% if guest.notes %}
+                    <dt>Notes</dt><dd>{{ guest.notes }}</dd>
+                    {% endif %}
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card card-outline">
+            <div class="card-header"><h3 class="card-title mb-0">Booking history</h3></div>
+            <ul class="list-group list-group-flush">
+                {% for booking in bookings %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <span>
+                        <a href="{% url 'bookings:detail' booking.id %}">Room {{ booking.room.number }}</a>
+                        &middot; {{ booking.check_in }} &rarr; {{ booking.check_out }}
+                    </span>
+                    <span class="badge status-badge-{{ booking.status }}">{{ booking.get_status_display }}</span>
+                </li>
+                {% empty %}
+                <li class="list-group-item text-muted">No bookings yet.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

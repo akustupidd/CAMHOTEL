@@ -1,0 +1,24 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-success bg-gradient">
+    <div class="container">
+        <a class="navbar-brand" href="{% url 'public:home' %}">CAMHOTEL</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#publicNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="publicNav">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item"><a class="nav-link" href="{% url 'public:home' %}">Home</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'public:room_list' %}">Rooms</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'public:booking_form' %}">Book Now</a></li>
+            </ul>
+            <ul class="navbar-nav">
+                {% if request.guest %}
+                <li class="nav-item"><a class="nav-link" href="{% url 'guest_portal:dashboard' %}"><i class="bi bi-person-circle"></i> {{ request.guest.guest.first_name }}</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'guest_portal:logout' %}">Log out</a></li>
+                {% else %}
+                <li class="nav-item"><a class="nav-link" href="{% url 'guest_portal:login' %}">My Account</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'accounts:login' %}">Staff Login</a></li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>

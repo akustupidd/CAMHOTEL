@@ -1,0 +1,71 @@
+{% extends 'base_staff.html' %}
+{% block title %}Bookings - CAMHOTEL{% endblock %}
+{% block page_title %}Bookings{% endblock %}
+{% block breadcrumb %}Bookings{% endblock %}
+
+{% block content %}
+<div class="card card-outline">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h3 class="card-title mb-0"><i class="bi bi-journal-check me-1"></i> All bookings</h3>
+        <a href="{% url 'bookings:create' %}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> New booking</a>
+    </div>
+    <div class="card-body">
+        <form method="get" class="row g-2 mb-3">
+            <div class="col-auto">
+                <input type="text" name="q" value="{{ query }}" class="form-control" placeholder="Search guest, phone, room...">
+            </div>
+            <div class="col-auto">
+                <select name="status" class="form-select">
+                    <option value="">All statuses</option>
+                    {% for code, label in status_choices %}
+                    <option value="{{ code }}" {% if code == status %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-outline-secondary">Filter</button>
+            </div>
+        </form>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Guest</th><th>Room</th><th>Check-in</th><th>Check-out</th>
+                        <th>Status</th><th>Source</th><th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for booking in page_obj %}
+                    <tr>
+                        <td>{{ booking.guest }}</td>
+                        <td>{{ booking.room.number }} <small class="text-muted">({{ booking.room.room_type.name }})</small></td>
+                        <td>{{ booking.check_in }}</td>
+                        <td>{{ booking.check_out }}</td>
+                        <td><span class="badge status-badge-{{ booking.status }}">{{ booking.get_status_display }}</span></td>
+                        <td>{{ booking.get_source_display }}</td>
+                        <td><a href="{% url 'bookings:detail' booking.id %}" class="btn btn-sm btn-outline-primary">View</a></td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="7" class="text-center text-muted py-4">No bookings found.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if page_obj.has_other_pages %}
+        <nav>
+            <ul class="pagination mb-0">
+                {% if page_obj.has_previous %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&status={{ status }}&q={{ query }}">Previous</a></li>
+                {% endif %}
+                <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+                {% if page_obj.has_next %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&status={{ status }}&q={{ query }}">Next</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

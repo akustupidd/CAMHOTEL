@@ -1,0 +1,29 @@
+:root {
+    --camhotel-primary: #0f5132;
+    --camhotel-accent: #d4a017;
+}
+
+.navbar-brand {
+    font-weight: 700;
+    letter-spacing: .02em;
+}
+
+.room-card img {
+    height: 200px;
+    object-fit: cover;
+}
+
+.stat-tile {
+    border-radius: .75rem;
+}
+
+.khqr-image {
+    max-width: 280px;
+    width: 100%;
+}
+
+.status-badge-AVAILABLE, .status-badge-PAID, .status-badge-CHECKED_IN { background-color: #198754; }
+.status-badge-PENDING, .status-badge-CLEANING { background-color: #ffc107; color: #212529; }
+.status-badge-OCCUPIED, .status-badge-CONFIRMED { background-color: #0d6efd; }
+.status-badge-MAINTENANCE, .status-badge-CANCELLED, .status-badge-FAILED { background-color: #dc3545; }
+.status-badge-UNPAID, .status-badge-CHECKED_OUT { background-color: #6c757d; }

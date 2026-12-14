@@ -1,0 +1,102 @@
+{% extends 'base_staff.html' %}
+{% block title %}New Booking - CAMHOTEL{% endblock %}
+{% block page_title %}New Booking{% endblock %}
+{% block breadcrumb %}<a href="{% url 'bookings:list' %}">Bookings</a> / New{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <div class="card card-outline">
+            <div class="card-header"><h3 class="card-title mb-0">New booking</h3></div>
+            <div class="card-body">
+                {% if guest_form.non_field_errors %}
+                    <div class="alert alert-danger">{{ guest_form.non_field_errors }}</div>
+                {% endif %}
+                {% if formset.non_form_errors %}
+                    <div class="alert alert-danger">{{ formset.non_form_errors }}</div>
+                {% endif %}
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {{ formset.management_form }}
+                    <h6 class="text-muted">Rooms</h6>
+                    <p class="text-muted small">Add one or more rooms to book together in a single reservation. Leave a row blank to skip it.</p>
+                    {% for room_form in formset %}
+                    <div class="row g-3 mb-3 pb-2 border-bottom">
+                        {% if room_form.non_field_errors %}
+                        <div class="col-12"><div class="alert alert-danger py-1 mb-1">{{ room_form.non_field_errors }}</div></div>
+                        {% endif %}
+                        <div class="col-md-4">
+                            <label class="form-label" for="{{ room_form.room_type.id_for_label }}">Room type</label>
+                            {{ room_form.room_type }}
+                            {{ room_form.room_type.errors }}
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label" for="{{ room_form.check_in.id_for_label }}">Check-in</label>
+                            {{ room_form.check_in }}
+                            {{ room_form.check_in.errors }}
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label" for="{{ room_form.check_out.id_for_label }}">Check-out</label>
+                            {{ room_form.check_out }}
+                            {{ room_form.check_out.errors }}
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label" for="{{ room_form.num_guests.id_for_label }}">Guests</label>
+                            {{ room_form.num_guests }}
+                            {{ room_form.num_guests.errors }}
+                        </div>
+                    </div>
+                    {% endfor %}
+
+                    <h6 class="text-muted">Guest</h6>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label" for="{{ guest_form.source.id_for_label }}">Source</label>
+                            {{ guest_form.source }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="{{ guest_form.first_name.id_for_label }}">First name</label>
+                            {{ guest_form.first_name }}
+                            {{ guest_form.first_name.errors }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="{{ guest_form.last_name.id_for_label }}">Last name</label>
+                            {{ guest_form.last_name }}
+                            {{ guest_form.last_name.errors }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="{{ guest_form.phone.id_for_label }}">Phone <small class="text-muted">(existing guests are matched by phone)</small></label>
+                            {{ guest_form.phone }}
+                            {{ guest_form.phone.errors }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="{{ guest_form.email.id_for_label }}">Email</label>
+                            {{ guest_form.email }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="{{ guest_form.id_type.id_for_label }}">ID type</label>
+                            {{ guest_form.id_type }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="{{ guest_form.id_number.id_for_label }}">ID number</label>
+                            {{ guest_form.id_number }}
+                            {{ guest_form.id_number.errors }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="{{ guest_form.nationality.id_for_label }}">Nationality</label>
+                            {{ guest_form.nationality }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="{{ guest_form.special_requests.id_for_label }}">Special requests</label>
+                            {{ guest_form.special_requests }}
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Create booking</button>
+                    <a href="{% url 'bookings:list' %}" class="btn btn-outline-secondary">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

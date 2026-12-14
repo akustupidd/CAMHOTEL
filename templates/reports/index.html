@@ -1,0 +1,93 @@
+{% extends 'base_staff.html' %}
+{% block title %}Reports - CAMHOTEL{% endblock %}
+{% block page_title %}Reports{% endblock %}
+{% block breadcrumb %}Reports{% endblock %}
+
+{% block content %}
+<div class="card card-outline mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <h3 class="card-title mb-0"><i class="bi bi-graph-up me-1"></i> Bookings &amp; revenue</h3>
+        <div>
+            <a class="btn btn-outline-primary btn-sm" href="{% url 'reports:export_excel' %}?date_from={{ date_from|date:'Y-m-d' }}&date_to={{ date_to|date:'Y-m-d' }}">
+                <i class="bi bi-file-earmark-excel"></i> Export Excel
+            </a>
+            <a class="btn btn-outline-primary btn-sm" href="{% url 'reports:export_pdf' %}?date_from={{ date_from|date:'Y-m-d' }}&date_to={{ date_to|date:'Y-m-d' }}">
+                <i class="bi bi-file-earmark-pdf"></i> Export PDF
+            </a>
+        </div>
+    </div>
+    <div class="card-body">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-auto">
+                <label class="form-label">From</label>
+                <input type="date" name="date_from" value="{{ date_from|date:'Y-m-d' }}" class="form-control">
+            </div>
+            <div class="col-auto">
+                <label class="form-label">To</label>
+                <input type="date" name="date_to" value="{{ date_to|date:'Y-m-d' }}" class="form-control">
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-outline-secondary">Apply</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-4 col-6">
+        <div class="small-box text-bg-primary">
+            <div class="inner">
+                <h3>{{ booking_count }}</h3>
+                <p>Bookings in range</p>
+            </div>
+            <i class="small-box-icon bi bi-journal-check"></i>
+        </div>
+    </div>
+    <div class="col-lg-4 col-6">
+        <div class="small-box text-bg-success">
+            <div class="inner">
+                <h3>${{ revenue.USD }}</h3>
+                <p>Revenue (USD)</p>
+            </div>
+            <i class="small-box-icon bi bi-cash-coin"></i>
+        </div>
+    </div>
+    <div class="col-lg-4 col-6">
+        <div class="small-box text-bg-info">
+            <div class="inner">
+                <h3>{{ revenue.KHR }}&#x17DB;</h3>
+                <p>Revenue (KHR)</p>
+            </div>
+            <i class="small-box-icon bi bi-coin"></i>
+        </div>
+    </div>
+</div>
+
+<div class="card card-outline">
+    <div class="card-header"><h3 class="card-title mb-0">Bookings</h3></div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr><th>Guest</th><th>Room</th><th>Check-in</th><th>Check-out</th><th>Status</th><th>Total</th><th>Invoice</th></tr>
+                </thead>
+                <tbody>
+                    {% for booking in bookings %}
+                    <tr>
+                        <td><a href="{% url 'guests:detail' booking.guest.id %}">{{ booking.guest }}</a></td>
+                        <td>{{ booking.room.number }}</td>
+                        <td>{{ booking.check_in }}</td>
+                        <td>{{ booking.check_out }}</td>
+                        <td><span class="badge status-badge-{{ booking.status }}">{{ booking.get_status_display }}</span></td>
+                        <td>{% if booking.invoice %}{{ booking.invoice.total_amount }} {{ booking.invoice.currency }}{% else %}-{% endif %}</td>
+                        <td><a href="{% url 'bookings:detail' booking.id %}" class="btn btn-sm btn-outline-primary">View</a></td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="7" class="text-center text-muted py-4">No bookings in this date range.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

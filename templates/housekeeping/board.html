@@ -1,0 +1,85 @@
+{% extends 'base_staff.html' %}
+{% block title %}Housekeeping - CAMHOTEL{% endblock %}
+{% block page_title %}Housekeeping{% endblock %}
+{% block breadcrumb %}Housekeeping{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-6">
+        <div class="card card-outline mb-4">
+            <div class="card-header"><h3 class="card-title mb-0">Open cleaning tasks</h3></div>
+            <div class="card-body p-0">
+                <table class="table table-hover align-middle mb-0">
+                    <thead><tr><th>Room</th><th>Type</th><th>Status</th><th></th></tr></thead>
+                    <tbody>
+                        {% for task in tasks %}
+                        <tr>
+                            <td>{{ task.room.number }} <small class="text-muted">({{ task.room.room_type.name }})</small></td>
+                            <td>{{ task.get_task_type_display }}</td>
+                            <td><span class="badge status-badge-{{ task.status }}">{{ task.get_status_display }}</span></td>
+                            <td>
+                                <form method="post" action="{% url 'housekeeping:mark_task_done' task.id %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-success">Mark clean</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="text-center text-muted py-3">No open cleaning tasks.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card card-outline">
+            <div class="card-header"><h3 class="card-title mb-0">Open maintenance tickets</h3></div>
+            <div class="card-body p-0">
+                <table class="table table-hover align-middle mb-0">
+                    <thead><tr><th>Room</th><th>Priority</th><th>Status</th><th>Description</th><th></th></tr></thead>
+                    <tbody>
+                        {% for ticket in tickets %}
+                        <tr>
+                            <td>{{ ticket.room.number }}</td>
+                            <td>{{ ticket.get_priority_display }}</td>
+                            <td><span class="badge status-badge-{{ ticket.status }}">{{ ticket.get_status_display }}</span></td>
+                            <td>{{ ticket.description|truncatechars:60 }}</td>
+                            <td>
+                                <form method="post" action="{% url 'housekeeping:resolve_ticket' ticket.id %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-outline-success">Resolve</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="5" class="text-center text-muted py-3">No open maintenance tickets.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card card-outline">
+            <div class="card-header"><h3 class="card-title mb-0">Rooms</h3></div>
+            <div class="card-body p-0">
+                <table class="table table-hover align-middle mb-0">
+                    <thead><tr><th>Room</th><th>Status</th><th></th></tr></thead>
+                    <tbody>
+                        {% for room in rooms %}
+                        <tr>
+                            <td>{{ room.number }} <small class="text-muted">({{ room.room_type.name }})</small></td>
+                            <td><span class="badge status-badge-{{ room.status }}">{{ room.get_status_display }}</span></td>
+                            <td>
+                                <a href="{% url 'housekeeping:report_issue' room.id %}" class="btn btn-sm btn-outline-danger">Report issue</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% block title %}Pay with Bakong KHQR - CAMHOTEL{% endblock %}
+{% block nav %}{% if request.user.is_authenticated %}{% include 'partials/staff_nav.html' %}{% else %}{% include 'partials/public_nav.html' %}{% endif %}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card shadow-sm text-center">
+            <div class="card-header">Scan to pay with Bakong</div>
+            <div class="card-body">
+                <p class="mb-1">Invoice <strong>{{ invoice.invoice_number }}</strong></p>
+                <h3 class="mb-3">{{ invoice.balance_due }} {{ invoice.currency }}</h3>
+
+                {% if config_error %}
+                    <div class="alert alert-warning text-start small">
+                        <strong>Bakong not configured yet.</strong>
+                        {{ config_error }}
+                        This is expected for local/demo use until a real developer token is added to <code>.env</code>.
+                    </div>
+                {% elif qr_image_data_uri %}
+                    <img src="{{ qr_image_data_uri }}" alt="Bakong KHQR code" class="khqr-image img-fluid border rounded mb-3">
+                    {% if deeplink %}
+                        <div class="mb-3">
+                            <a href="{{ deeplink }}" class="btn btn-sm btn-outline-success">Open in Bakong app</a>
+                        </div>
+                    {% endif %}
+                    <div id="payment-status" class="alert alert-secondary" role="status">
+                        <span class="spinner-border spinner-border-sm me-2"></span>Waiting for payment&hellip;
+                    </div>
+                {% endif %}
+
+                <a href="{% url 'payments:invoice_detail' invoice.id %}" class="small">Back to invoice</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+{% if payment and not config_error and payment.status != 'PAID' %}
+<script>
+(function () {
+    const statusEl = document.getElementById('payment-status');
+    const statusUrl = "{% url 'payments:payment_status_api' payment.id %}";
+    const pollIntervalMs = {{ poll_interval_ms }};
+    const hardTimeoutMs = {{ poll_timeout_ms }};
+    const startedAt = Date.now();
+    let timerId = null;
+
+    function stopPolling(message, alertClass) {
+        if (timerId) clearInterval(timerId);
+        if (statusEl) {
+            statusEl.className = 'alert ' + alertClass;
+            statusEl.textContent = message;
+        }
+    }
+
+    function poll() {
+        if (Date.now() - startedAt > hardTimeoutMs) {
+            stopPolling('Payment window expired. Please refresh to generate a new QR code.', 'alert-danger');
+            return;
+        }
+        fetch(statusUrl, {headers: {'X-Requested-With': 'XMLHttpRequest'}})
+            .then((resp) => resp.json())
+            .then((data) => {
+                if (data.status === 'PAID') {
+                    stopPolling('Payment received! Redirecting...', 'alert-success');
+                    if (data.redirect_url) {
+                        window.location.href = data.redirect_url;
+                    }
+                } else if (data.status === 'FAILED') {
+                    stopPolling('Payment failed. Please try again.', 'alert-danger');
+                }
+            })
+            .catch(() => { /* transient network error: keep polling until hard timeout */ });
+    }
+
+    timerId = setInterval(poll, pollIntervalMs);
+})();
+</script>
+{% endif %}
+{% endblock %}

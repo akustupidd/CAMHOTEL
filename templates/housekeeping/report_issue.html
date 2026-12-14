@@ -1,0 +1,31 @@
+{% extends 'base_staff.html' %}
+{% block title %}Report Issue - Room {{ room.number }} - CAMHOTEL{% endblock %}
+{% block page_title %}Report Issue - Room {{ room.number }}{% endblock %}
+{% block breadcrumb %}<a href="{% url 'housekeeping:board' %}">Housekeeping</a> / Report Issue{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card card-outline">
+            <div class="card-header"><h3 class="card-title mb-0">Report a maintenance issue for Room {{ room.number }}</h3></div>
+            <div class="card-body">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ form.priority.id_for_label }}">Priority</label>
+                        {{ form.priority }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ form.description.id_for_label }}">Description</label>
+                        {{ form.description }}
+                        {{ form.description.errors }}
+                    </div>
+                    <p class="text-muted small">This will mark Room {{ room.number }} as under maintenance until the ticket is resolved.</p>
+                    <button type="submit" class="btn btn-danger">Open ticket</button>
+                    <a href="{% url 'housekeeping:board' %}" class="btn btn-outline-secondary">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

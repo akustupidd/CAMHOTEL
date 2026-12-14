@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}Receipt {{ invoice.invoice_number }} - CAMHOTEL{% endblock %}
+{% block nav %}{% if request.user.is_authenticated %}{% include 'partials/staff_nav.html' %}{% else %}{% include 'partials/public_nav.html' %}{% endif %}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="card shadow-sm">
+            <div class="card-body text-center">
+                {% if invoice.status == 'PAID' %}
+                    <i class="bi bi-check-circle-fill text-success" style="font-size: 3rem;"></i>
+                    <h4 class="mt-2">Payment received</h4>
+                {% else %}
+                    <i class="bi bi-hourglass-split text-warning" style="font-size: 3rem;"></i>
+                    <h4 class="mt-2">Invoice {{ invoice.get_status_display }}</h4>
+                {% endif %}
+                <p class="text-muted">Receipt for Invoice {{ invoice.invoice_number }}</p>
+
+                <table class="table table-sm text-start mt-3">
+                    <tr><th>Guest</th><td>{{ invoice.reservation.guest }}</td></tr>
+                    {% for booking in invoice.reservation.bookings.all %}
+                    <tr><th>Room</th><td>{{ booking.room }} &middot; {{ booking.check_in }} &rarr; {{ booking.check_out }}</td></tr>
+                    {% endfor %}
+                    <tr><th>Total</th><td>{{ invoice.total_amount }} {{ invoice.currency }}</td></tr>
+                    <tr><th>Paid</th><td>{{ invoice.amount_paid }} {{ invoice.currency }}</td></tr>
+                </table>
+
+                <button class="btn btn-outline-secondary" onclick="window.print()">Print receipt</button>
+                {% if request.user.is_authenticated %}
+                <a class="btn btn-success" href="{% url 'bookings:reservation_detail' invoice.reservation.id %}">Back to reservation</a>
+                {% else %}
+                <a class="btn btn-success" href="{% url 'public:home' %}">Back to home</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

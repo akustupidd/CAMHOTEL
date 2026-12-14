@@ -1,0 +1,33 @@
+/* Retint AdminLTE's Bootstrap-variable-driven primary color to the CAMHOTEL brand green.
+   AdminLTE 4's CSS reads var(--bs-primary) / var(--bs-primary-rgb) throughout, so
+   overriding these at :root recolors buttons, links, and badges without touching
+   AdminLTE's own stylesheet. */
+:root {
+    --bs-primary: #0f5132;
+    --bs-primary-rgb: 15, 81, 50;
+    --bs-primary-text-emphasis: #0a3622;
+    --bs-primary-bg-subtle: #d3e6dc;
+    --bs-primary-border-subtle: #a6cdb9;
+}
+
+.sidebar-brand {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.brand-icon {
+    font-size: 1.4rem;
+    color: var(--camhotel-accent);
+    margin-right: .5rem;
+}
+
+.brand-text {
+    letter-spacing: .03em;
+}
+
+.app-content-header h1 {
+    font-weight: 600;
+}
+
+.small-box .icon {
+    opacity: .35;
+}

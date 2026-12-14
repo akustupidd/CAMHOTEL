@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}Reservation #{{ reservation.id }} - CAMHOTEL{% endblock %}
+{% block nav %}{% include 'partials/public_nav.html' %}{% endblock %}
+
+{% block content %}
+<p><a href="{% url 'guest_portal:dashboard' %}"><i class="bi bi-arrow-left"></i> Back to my bookings</a></p>
+<div class="card shadow-sm">
+    <div class="card-header"><h5 class="mb-0">Reservation #{{ reservation.id }}</h5></div>
+    <div class="card-body">
+        <table class="table table-sm">
+            {% for booking in reservation.bookings.all %}
+            <tr>
+                <th>{{ booking.room.room_type.name }} &mdash; Room {{ booking.room.number }}</th>
+                <td>
+                    {{ booking.check_in }} &rarr; {{ booking.check_out }} ({{ booking.nights }} nights)
+                    &middot; <span class="badge status-badge-{{ booking.status }}">{{ booking.get_status_display }}</span>
+                </td>
+            </tr>
+            {% endfor %}
+            {% if reservation.invoice %}
+            <tr><th>Total</th><td>{{ reservation.invoice.total_amount }} {{ reservation.invoice.currency }}
+                &middot; <span class="badge status-badge-{{ reservation.invoice.status }}">{{ reservation.invoice.get_status_display }}</span></td></tr>
+            {% endif %}
+        </table>
+
+        {% if reservation.invoice and reservation.invoice.status != 'PAID' %}
+        <a class="btn btn-success" href="{% url 'payments:khqr_payment_screen' reservation.invoice.id %}">
+            <i class="bi bi-qr-code"></i> Pay now with Bakong KHQR
+        </a>
+        {% endif %}
+
+        {% if can_cancel %}
+        <form method="post" action="{% url 'guest_portal:cancel_reservation' reservation.id %}" class="d-inline"
+              onsubmit="return confirm('Cancel this reservation?');">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-danger">Cancel reservation</button>
+        </form>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
